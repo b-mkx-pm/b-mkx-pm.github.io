@@ -157,12 +157,20 @@
         const displayText = document.getElementById('displayText');
         const clearBtn = document.getElementById('clearBtn');
 
+        // Mirror the text in the browser window title
+        const defaultTitle = document.title;
+        function updateTitle(text) {
+            const title = text.replace(/\s+/g, ' ').trim();
+            document.title = title || defaultTitle;
+        }
+
         // Load text from the URL when provided, otherwise restore saved text
         const queryText = new URLSearchParams(window.location.search).get('t');
         const savedText = sessionStorage.getItem(storageKey) || '';
         const initialText = queryText ?? savedText;
         textInput.value = initialText;
         displayText.textContent = initialText;
+        updateTitle(initialText);
         if (queryText !== null) {
             sessionStorage.setItem(storageKey, queryText);
         }
@@ -176,6 +184,7 @@
             }
 
             displayText.textContent = this.value;
+            updateTitle(this.value);
             sessionStorage.setItem(storageKey, this.value);
         });
 
@@ -193,6 +202,7 @@
         clearBtn.addEventListener('click', function() {
             textInput.value = '';
             displayText.textContent = '';
+            updateTitle('');
             sessionStorage.setItem(storageKey, '');
             textInput.focus();
         });
